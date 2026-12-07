@@ -1,5 +1,10 @@
 <script>
   import '../app.css';
+  import { dev } from '$app/environment';
+  import { injectAnalytics } from '@vercel/analytics/sveltekit';
+
+  // Vercel Web Analytics runs alongside Umami (loaded in app.html).
+  injectAnalytics({ mode: dev ? 'development' : 'production' });
 
   let { children } = $props();
 </script>
