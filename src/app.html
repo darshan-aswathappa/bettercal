@@ -19,10 +19,36 @@
       href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Strip watchlist credentials (token, wid) from tracked URLs before Umami
+      // sends them. Mirrors SENSITIVE_PARAMS in src/lib/analytics.js.
+      (function () {
+        var SENSITIVE = ['token', 'wid'];
+        function redact(value) {
+          if (typeof value !== 'string' || !value) return value;
+          try {
+            var u = new URL(value, location.href);
+            if (!SENSITIVE.some(function (p) { return u.searchParams.has(p); })) return value;
+            SENSITIVE.forEach(function (p) { u.searchParams.delete(p); });
+            return u.toString();
+          } catch (e) {
+            return value;
+          }
+        }
+        window.umamiBeforeSend = function (type, payload) {
+          if (!payload) return payload;
+          return Object.assign({}, payload, {
+            url: redact(payload.url),
+            referrer: redact(payload.referrer)
+          });
+        };
+      })();
+    </script>
     <script
       defer
       src="https://cloud.umami.is/script.js"
       data-website-id="61861004-c961-4929-aee4-c3c2f664ec1d"
+      data-before-send="umamiBeforeSend"
     ></script>
     %sveltekit.head%
   </head>
