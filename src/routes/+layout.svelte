@@ -2,9 +2,14 @@
   import '../app.css';
   import { dev } from '$app/environment';
   import { injectAnalytics } from '@vercel/analytics/sveltekit';
+  import { redactAnalyticsEvent } from '$lib/analytics.js';
 
   // Vercel Web Analytics runs alongside Umami (loaded in app.html).
-  injectAnalytics({ mode: dev ? 'development' : 'production' });
+  // beforeSend strips watchlist tokens from URLs before they leave the browser.
+  injectAnalytics({
+    mode: dev ? 'development' : 'production',
+    beforeSend: redactAnalyticsEvent
+  });
 
   let { children } = $props();
 </script>
