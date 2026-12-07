@@ -1,0 +1,17 @@
+# SnellView
+
+Live availability for Northeastern Snell Library study rooms — see which rooms
+are free right now, with capacity and one-tap booking, faster than the LibCal
+calendar.
+
+- Home (live availability board): /
+- All study rooms (directory of every bookable room with capacity): /rooms
+- How to book a study room at Snell Library: /guides/how-to-book-a-study-room
+- Your watchlist (room-free alerts): /watchlist
+- Sitemap: /sitemap.xml
+
+Booking facts (from Northeastern Library's published rules): rooms can be
+booked up to 1 week ahead; minimum 30 minutes, maximum 3 hours per booking;
+at most 3 hours per day and 3 reservations per week; rooms are released if a
+group is more than 15 minutes late. Bookings are made through Northeastern
+LibCal with university credentials.

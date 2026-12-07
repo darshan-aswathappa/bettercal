@@ -74,7 +74,11 @@
 </script>
 
 <svelte:head>
-  <title>Your watchlist · SnellView</title>
+  <title>Study Room Alerts: Get Emailed When a Room Opens | SnellView</title>
+  <meta
+    name="description"
+    content="Your SnellView watchlist: we monitor Northeastern Snell Library study room availability and email you the moment a room opens for your time window."
+  />
 </svelte:head>
 
 <div class="subpage">

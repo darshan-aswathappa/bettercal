@@ -40,8 +40,17 @@ test('renders a row per room with name, sub, and a Book link', () => {
 
   expect(screen.getByText('Group Study 130S')).toBeInTheDocument();
   expect(screen.getByText('Silent 200')).toBeInTheDocument();
-  // null capacity renders an em dash
-  expect(screen.getByText(/Individual Silent Study · seats —/)).toBeInTheDocument();
+  // The sub line shows the room's area/grouping.
+  expect(screen.getByText('Individual Silent Study')).toBeInTheDocument();
+  // Bookable room names link to their per-room availability page.
+  expect(screen.getByRole('link', { name: 'Group Study 130S' })).toHaveAttribute(
+    'href',
+    '/rooms/group-study-130s'
+  );
+  expect(screen.getByRole('link', { name: 'Silent 200' })).toHaveAttribute(
+    'href',
+    '/rooms/silent-200'
+  );
 
   const bookLinks = screen.getAllByRole('link', { name: /Book/ });
   expect(bookLinks).toHaveLength(2);

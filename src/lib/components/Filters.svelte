@@ -57,7 +57,11 @@
       </svg>
       <h1>SnellView</h1>
     </div>
-    <p class="tagline">Free study room slots, at a glance</p>
+    <p class="tagline">
+      {tab === 'classrooms'
+        ? 'Northeastern classroom free time, at a glance'
+        : 'Northeastern Snell Library study rooms, free at a glance'}
+    </p>
   </div>
 
   <div class="filters">

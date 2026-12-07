@@ -1,6 +1,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { browser } from '$app/environment';
+  import { page } from '$app/state';
   import Filters from '$lib/components/Filters.svelte';
   import RoomList from '$lib/components/RoomList.svelte';
   import WatchlistCta from '$lib/components/WatchlistCta.svelte';
@@ -16,8 +17,10 @@
   import { sortRooms, DEFAULT_SORT } from '$lib/sort.js';
   import { computePreset, activeMinutesFor } from '$lib/presets.js';
   import { loadFavorites, saveFavorites, toggleFavorite, pinFavoritesFirst } from '$lib/favorites.js';
+  import { websiteJsonLd } from '$lib/seo.js';
 
   let { data } = $props();
+
 
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -114,6 +117,23 @@
         })}`
       : ''
   );
+
+  // --- SEO metadata: one <title>/description pair per tab; canonical strips
+  // the filter query string so Google doesn't index ?tab=/?from= variants.
+  const isClassroomsTab = $derived(tab === 'classrooms');
+  const metaTitle = $derived(
+    isClassroomsTab
+      ? 'Northeastern Classrooms: When Are They Free? | SnellView'
+      : 'Snell Library Study Rooms: Live Availability | SnellView'
+  );
+  const metaDescription = $derived(
+    isClassroomsTab
+      ? 'Check which Northeastern classrooms are free between classes today. Live free-time schedules for Behrakis, West Village, and more — no booking needed.'
+      : 'See which Northeastern Snell Library study rooms are free right now. Live availability for group and silent study rooms, capacity, and one-tap booking — faster than the LibCal calendar.'
+  );
+  const canonicalUrl = $derived(`${page.url.origin}/`);
+  const ogImage = `${page.url.origin}/favicon.svg`;
+
 
   async function refetch() {
     loading = true;
@@ -220,6 +240,21 @@
     return () => clearInterval(id);
   });
 </script>
+
+<svelte:head>
+  <title>{metaTitle}</title>
+  <meta name="description" content={metaDescription} />
+  <link rel="canonical" href={canonicalUrl} />
+  <meta property="og:title" content={metaTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:title" content={metaTitle} />
+  <meta name="twitter:description" content={metaDescription} />
+  {@html `<script type="application/ld+json">${JSON.stringify(
+    websiteJsonLd({ url: canonicalUrl })
+  )}</script>`}
+</svelte:head>
 
 <Filters
   {tab}

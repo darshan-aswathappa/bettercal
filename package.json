@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "seo:gate": "node scripts/seo-gate.js"
   },
   "engines": {
     "node": ">=20"
@@ -20,6 +21,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/svelte": "^5.4.2",
+    "@typesafe-ai/sdk": "^0.7.0",
     "@vitest/coverage-v8": "^4.1.10",
     "jsdom": "^28.0.0",
     "svelte": "^5.56.4",

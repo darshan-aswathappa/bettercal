@@ -37,6 +37,7 @@
 
 <svelte:head>
   <title>Cancel watchlist · SnellView</title>
+  <meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="subpage">

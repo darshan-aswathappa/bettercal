@@ -1,6 +1,7 @@
 <script>
   import { fmtTime, fmtDuration, parseTs, buildBookUrl, bookingHint } from '$lib/format.js';
   import { roomId } from '$lib/favorites.js';
+  import { roomSlug } from '$lib/seo.js';
 
   let {
     rooms = [],
@@ -60,7 +61,11 @@
             </svg>
           </button>
           <div class="room-text">
-            <div class="room-name">{room.name}</div>
+            {#if bookable}
+              <a class="room-name room-name--link" href={`/rooms/${roomSlug(room)}`}>{room.name}</a>
+            {:else}
+              <div class="room-name">{room.name}</div>
+            {/if}
             <div class="room-sub">{room.grouping}</div>
           </div>
         </div>

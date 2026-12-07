@@ -1111,3 +1111,230 @@ footer {
   border-color: var(--color-gray-700);
   color: var(--color-white);
 }
+
+/* --- Room directory + room pages (SEO surface) --- */
+
+.room-directory,
+.room-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.room-directory-head h1,
+.room-page-head h1 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-black);
+  margin: 0 0 6px;
+}
+
+.room-directory-sub,
+.room-page-sub {
+  color: var(--color-gray-500);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.room-directory-group {
+  margin-bottom: 24px;
+}
+
+.room-directory-group h2,
+.room-page-section h2,
+.room-page-faq h2 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-gray-500);
+  margin: 0 0 10px;
+}
+
+.room-directory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.room-directory-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--color-gray-100);
+  border: 1px solid var(--color-gray-200);
+  color: var(--color-gray-900);
+  text-decoration: none;
+}
+
+.room-directory-link:hover {
+  border-color: var(--color-red);
+}
+
+.room-directory-name {
+  font-weight: 600;
+}
+
+.room-directory-cap {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-gray-500);
+  white-space: nowrap;
+}
+
+.room-directory-back {
+  margin-top: 32px;
+}
+
+.room-directory-back a,
+.room-page-crumbs a,
+.room-page-updated a,
+.room-page-related a {
+  color: var(--color-red);
+}
+
+.room-page-crumbs {
+  font-size: 12px;
+  color: var(--color-gray-500);
+  margin-bottom: 18px;
+}
+
+.room-page-book {
+  display: inline-block;
+  background: var(--color-red);
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-bottom: 24px;
+}
+
+.room-page-book:hover {
+  background: var(--color-red-hover);
+}
+
+.room-page-section {
+  margin-bottom: 28px;
+}
+
+.room-page-ranges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.room-page-ranges a {
+  display: inline-block;
+  padding: 6px 10px;
+  background: var(--color-gray-100);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-gray-900);
+  text-decoration: none;
+}
+
+.room-page-ranges a:hover {
+  border-color: var(--color-red);
+}
+
+.room-page-updated,
+.room-page-steps,
+.room-page-faq-item p {
+  color: var(--color-gray-700);
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+.room-page-steps {
+  padding-left: 20px;
+}
+
+.room-page-related {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.room-page-related li {
+  padding: 4px 10px;
+  background: var(--color-gray-100);
+  border: 1px solid var(--color-gray-200);
+}
+
+.room-page-faq-item h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-gray-900);
+  margin: 18px 0 2px;
+}
+
+.room-name--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.room-name--link:hover {
+  color: var(--color-red);
+  text-decoration: underline;
+}
+
+/* --- Guide page --- */
+
+.guide-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.guide-page h1 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-black);
+  margin: 0 0 6px;
+}
+
+.guide-page .guide-sub {
+  color: var(--color-gray-500);
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.guide-page h2 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-gray-500);
+  margin: 28px 0 10px;
+}
+
+.guide-page p,
+.guide-page li {
+  color: var(--color-gray-700);
+  line-height: 1.65;
+  margin: 8px 0;
+}
+
+.guide-page ol,
+.guide-page ul {
+  padding-left: 20px;
+}
+
+.guide-page a {
+  color: var(--color-red);
+}
