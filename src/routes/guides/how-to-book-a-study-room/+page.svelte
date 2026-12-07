@@ -22,7 +22,7 @@
     },
     {
       q: 'Do I need to sign in to book a room?',
-      a: 'Yes — LibCal asks you to authenticate with your Northeastern credentials during booking. You receive an email confirmation once the reservation is submitted.',
+      a: 'Yes - LibCal asks you to authenticate with your Northeastern credentials during booking. You receive an email confirmation once the reservation is submitted.',
     },
   ];
 
@@ -51,12 +51,12 @@
   <h2>Booking a room, step by step</h2>
   <ol>
     <li>
-      Find a room that's actually free — check
+      Find a room that's actually free - check
       <a href="/">SnellView's live availability board</a> or the
       <a href="/rooms">full room directory</a> first, so you don't hunt through LibCal calendars.
     </li>
     <li>Open the room's LibCal booking page (every Book button on SnellView links straight to it).</li>
-    <li>Pick your start time and end time — 30 minutes minimum, 3 hours maximum.</li>
+    <li>Pick your start time and end time - 30 minutes minimum, 3 hours maximum.</li>
     <li>Sign in with your Northeastern credentials.</li>
     <li>Accept the terms, give the booking a title, and submit. You'll get an email confirmation.</li>
   </ol>
@@ -85,6 +85,6 @@
     hours," you're opening tabs and squinting at grids. SnellView shows every room's free blocks
     on one page, lets you filter by capacity and style, and can
     <a href="/watchlist">email you when a window opens up</a>. The booking itself still happens on
-    LibCal — SnellView just gets you to the right room faster.
+    LibCal - SnellView just gets you to the right room faster.
   </p>
 </main>

@@ -12,7 +12,7 @@
 
   const strip = $derived(buildDateStrip(startDate, days));
 
-  // "Fri Jul 10" — a full, screen-reader-friendly label for each chip.
+  // "Fri Jul 10" - a full, screen-reader-friendly label for each chip.
   function label(d) {
     const month = MONTHS[Number(d.date.slice(5, 7)) - 1];
     return `${d.weekday} ${month} ${d.day}`;

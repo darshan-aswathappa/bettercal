@@ -4,15 +4,15 @@
 // SvelteKit endpoint and SSR load can share it, and so the client sees the
 // exact same payload structure for both tabs.
 //
-// Upstream serves Cache-Control: max-age=86400 — semester schedules change
-// rarely — so both tiers use a 24h TTL. The first request warms the schedule
+// Upstream serves Cache-Control: max-age=86400 - semester schedules change
+// rarely - so both tiers use a 24h TTL. The first request warms the schedule
 // cache (~195 rooms, fetched with bounded concurrency); later TTL expiries
 // re-warm in the background (stale-while-revalidate) so no user request ever
 // blocks on a full refresh.
 
-import { parseRoomName, freeRangesForDate } from '../classrooms.js';
+import { parseRoomName, freeRangesForDate } from "../classrooms.js";
 
-export const CLASSROOMS_BASE = 'https://rooms.lftq.in';
+export const CLASSROOMS_BASE = "https://rooms.lftq.in";
 
 const LIST_TTL_MS = 24 * 60 * 60 * 1000;
 const SCHEDULE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -26,7 +26,7 @@ export async function fetchRoomList(base = CLASSROOMS_BASE) {
   }
   const names = await res.json();
   if (!Array.isArray(names) || names.length === 0) {
-    throw new Error('Unexpected rooms list response shape');
+    throw new Error("Unexpected rooms list response shape");
   }
   return names;
 }
@@ -35,7 +35,9 @@ export async function fetchRoomList(base = CLASSROOMS_BASE) {
 export async function fetchRoomSchedule(name, base = CLASSROOMS_BASE) {
   const res = await fetch(`${base}/api/room/${encodeURIComponent(name)}`);
   if (!res.ok) {
-    throw new Error(`rooms.lftq.in schedule for ${name} returned ${res.status}`);
+    throw new Error(
+      `rooms.lftq.in schedule for ${name} returned ${res.status}`,
+    );
   }
   return res.json();
 }
@@ -44,12 +46,15 @@ export async function fetchRoomSchedule(name, base = CLASSROOMS_BASE) {
 async function mapLimit(items, limit, fn) {
   const results = new Array(items.length);
   let index = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (index < items.length) {
-      const i = index++;
-      results[i] = await fn(items[i]);
-    }
-  });
+  const workers = Array.from(
+    { length: Math.min(limit, items.length) },
+    async () => {
+      while (index < items.length) {
+        const i = index++;
+        results[i] = await fn(items[i]);
+      }
+    },
+  );
   await Promise.all(workers);
   return results;
 }
@@ -108,7 +113,10 @@ export function createClassroomService({
             const data = await fetchSchedule(name);
             schedules.set(name, { at: now(), data });
           } catch (err) {
-            console.error(`[snellview] classroom schedule for ${name} failed:`, err);
+            console.error(
+              `[snellview] classroom schedule for ${name} failed:`,
+              err,
+            );
           }
         });
       } finally {
@@ -127,7 +135,9 @@ export function createClassroomService({
         await warm();
       } else {
         // Stale-while-revalidate: serve what's cached, refresh behind it.
-        warm().catch((err) => console.error('[snellview] classroom re-warm failed:', err));
+        warm().catch((err) =>
+          console.error("[snellview] classroom re-warm failed:", err),
+        );
       }
     }
 
@@ -156,8 +166,15 @@ export function createClassroomService({
       const initial = await buildAvailability(date);
       return { date, initial, error: null };
     } catch (err) {
-      console.error(`[snellview] classroom availability for ${date} failed:`, err);
-      return { date, initial: null, error: 'Could not load classroom schedules. Try again shortly.' };
+      console.error(
+        `[snellview] classroom availability for ${date} failed:`,
+        err,
+      );
+      return {
+        date,
+        initial: null,
+        error: "Could not load classroom schedules. Try again shortly.",
+      };
     }
   }
 

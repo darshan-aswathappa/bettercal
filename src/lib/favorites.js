@@ -3,7 +3,7 @@
 // safely under SSR and is unit-testable without a DOM.
 
 /** localStorage key holding the JSON array of favorited room ids. */
-export const FAVORITES_KEY = 'snellview:favorites';
+export const FAVORITES_KEY = "snellview:favorites";
 
 /**
  * Stable identity for a room. Mirrors the `room.eid ?? room.name` key used
@@ -56,7 +56,7 @@ export function pinFavoritesFirst(rooms, ids) {
 
 /**
  * Read the favorites list from a Storage-like object. Tolerates missing
- * storage, absent keys, corrupt JSON, and non-array/non-string payloads —
+ * storage, absent keys, corrupt JSON, and non-array/non-string payloads -
  * always returning a clean string array.
  *
  * @param {Storage|null|undefined} storage
@@ -69,7 +69,7 @@ export function loadFavorites(storage) {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((x) => typeof x === 'string');
+    return parsed.filter((x) => typeof x === "string");
   } catch {
     return [];
   }

@@ -1,6 +1,6 @@
 // Classroom schedules: turn the rooms.lftq.in per-room schedule (weekday-keyed
 // recurring class blocks) into free time ranges for a date, in the same
-// {start, end} "YYYY-MM-DD HH:mm:ss" shape LibCal ranges use — so window
+// {start, end} "YYYY-MM-DD HH:mm:ss" shape LibCal ranges use - so window
 // matching, filters, sorting, and the room list UI work unchanged.
 //
 // The data has no building-hours signal, so "free" is the complement of the
@@ -9,7 +9,15 @@
 export const OPEN_SECONDS = 7 * 3600; // 07:00
 export const CLOSE_SECONDS = 23 * 3600; // 23:00
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
 
 /**
  * Lowercase weekday name for a YYYY-MM-DD date. Computed via Date.UTC so the
@@ -18,7 +26,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
  * @param {string} date YYYY-MM-DD
  */
 export function weekdayOf(date) {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y, m, d] = date.split("-").map(Number);
   return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
@@ -28,14 +36,14 @@ export function weekdayOf(date) {
  * Sciences Cntr", room: "307" }; "West Village F 020" → building "West Village F".
  */
 export function parseRoomName(name) {
-  const idx = name.lastIndexOf(' ');
-  if (idx === -1) return { building: '', room: name };
+  const idx = name.lastIndexOf(" ");
+  if (idx === -1) return { building: "", room: name };
   return { building: name.slice(0, idx), room: name.slice(idx + 1) };
 }
 
 /** Seconds since midnight → "HH:MM:SS" (24h). */
 export function fmtSeconds(sec) {
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = (n) => String(n).padStart(2, "0");
   return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
 }
 
@@ -43,7 +51,7 @@ export function fmtSeconds(sec) {
  * Class blocks applying on the given date: same weekday, and the date falls
  * inside the block's [startDate, endDate] recurrence window (string compare is
  * safe for ISO dates). Blocks are clipped to the open window, sorted, and
- * merged — overlapping/adjacent blocks occur when back-to-back classes share
+ * merged - overlapping/adjacent blocks occur when back-to-back classes share
  * a room.
  *
  * @param {Record<string, Array<{startDate:string, endDate:string,
@@ -91,7 +99,8 @@ export function freeRangesForDate(schedule, date) {
     if (b.start > cursor) ranges.push({ start: cursor, end: b.start });
     cursor = Math.max(cursor, b.end);
   }
-  if (cursor < CLOSE_SECONDS) ranges.push({ start: cursor, end: CLOSE_SECONDS });
+  if (cursor < CLOSE_SECONDS)
+    ranges.push({ start: cursor, end: CLOSE_SECONDS });
   return ranges.map((r) => ({
     start: `${date} ${fmtSeconds(r.start)}`,
     end: `${date} ${fmtSeconds(r.end)}`,

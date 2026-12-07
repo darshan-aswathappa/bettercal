@@ -1,5 +1,5 @@
-import { test, expect } from 'vitest';
-import { parseRooms } from './libcal.js';
+import { test, expect } from "vitest";
+import { parseRooms } from "./libcal.js";
 
 // Minimal shape of the `resources.push({...})` blocks embedded in the LibCal
 // reserve page. The real page has many; these exercise the parsing branches.
@@ -41,24 +41,24 @@ test('parses room blocks and strips the "(Capacity N)" suffix from the title', (
   expect(first).toEqual({
     eid: 167013,
     gid: 41305,
-    name: 'Group Study 091',
-    grouping: 'Group Study Rooms',
+    name: "Group Study 091",
+    grouping: "Group Study Rooms",
     capacity: 6,
-    bookUrl: 'https://northeastern.libcal.com/space/167013',
+    bookUrl: "https://northeastern.libcal.com/space/167013",
   });
 });
 
-test('decodes \\uXXXX escapes in titles', () => {
+test("decodes \\uXXXX escapes in titles", () => {
   const rooms = parseRooms(html);
   const silent = rooms.find((r) => r.eid === 167020);
-  expect(silent.name).toBe('Silent Study 200 — Quiet');
+  expect(silent.name).toBe("Silent Study 200 — Quiet");
 });
 
-test('excludes rooms from other libraries (lid !== 7009)', () => {
+test("excludes rooms from other libraries (lid !== 7009)", () => {
   const rooms = parseRooms(html);
   expect(rooms.some((r) => r.eid === 999)).toBe(false);
 });
 
-test('returns an empty list when the markup has no resource blocks', () => {
-  expect(parseRooms('<html><body>nothing here</body></html>')).toEqual([]);
+test("returns an empty list when the markup has no resource blocks", () => {
+  expect(parseRooms("<html><body>nothing here</body></html>")).toEqual([]);
 });

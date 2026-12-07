@@ -77,7 +77,7 @@
     )
   );
 
-  // Room count for the heading badge — only meaningful once availability has
+  // Room count for the heading badge - only meaningful once availability has
   // loaded and the window (if any) is valid.
   const showCount = $derived(!!availability && !loadError && !invalidWindow);
 
@@ -128,8 +128,8 @@
   );
   const metaDescription = $derived(
     isClassroomsTab
-      ? 'Check which Northeastern classrooms are free between classes today. Live free-time schedules for Behrakis, West Village, and more — no booking needed.'
-      : 'See which Northeastern Snell Library study rooms are free right now. Live availability for group and silent study rooms, capacity, and one-tap booking — faster than the LibCal calendar.'
+      ? 'Check which Northeastern classrooms are free between classes today. Live free-time schedules for Behrakis, West Village, and more - no booking needed.'
+      : 'See which Northeastern Snell Library study rooms are free right now. Live availability for group and silent study rooms, capacity, and one-tap booking - faster than the LibCal calendar.'
   );
   const canonicalUrl = $derived(`${page.url.origin}/`);
   const ogImage = `${page.url.origin}/favicon.svg`;
@@ -171,7 +171,7 @@
     tabData[tab] = { availability, loadError };
     tab = next;
     // "style" means room style on the library tab but building on the
-    // classrooms tab, and capacity is library-only — neither carries across.
+    // classrooms tab, and capacity is library-only - neither carries across.
     style = '';
     capacity = '';
     const stashed = tabData[next];
@@ -200,7 +200,7 @@
     favorites = toggleFavorite(favorites, room);
   }
 
-  // Persist favorites whenever they change — but only after onMount has restored
+  // Persist favorites whenever they change - but only after onMount has restored
   // them, so the initial empty state can't clobber a returning user's storage.
   $effect(() => {
     const ids = favorites; // track

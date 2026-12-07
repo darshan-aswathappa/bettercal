@@ -85,14 +85,14 @@
         <p class="room-page-updated">
           That ranks {ordinal(data.context.rank)} of {data.context.total} bookable rooms by open time today{#if data.context.areaTotal > 1 && data.context.areaRank > 0}
             ({ordinal(data.context.areaRank)} of {data.context.areaTotal} {data.room.grouping?.toLowerCase()}){/if}
-          — the library-wide median is {(data.context.libraryMedianMinutes / 60).toFixed(1)}h.
+          - the library-wide median is {(data.context.libraryMedianMinutes / 60).toFixed(1)}h.
         </p>
       {/if}
     </section>
   {/if}
 
   <section class="room-page-section">
-    <h2>Free today{data.ranges.length ? '' : ' — no open slots listed yet'}</h2>
+    <h2>Free today{data.ranges.length ? '' : ' - no open slots listed yet'}</h2>
     {#if data.ranges.length}
       <ul class="room-page-ranges">
         {#each data.ranges as r (r.start)}
@@ -111,7 +111,7 @@
       </p>
     {:else}
       <p class="room-page-updated">
-        No free blocks right now — availability refreshes throughout the day. Watch the
+        No free blocks right now - availability refreshes throughout the day. Watch the
         <a href="/">live board</a> or set an alert from the homepage.
       </p>
     {/if}
@@ -122,7 +122,7 @@
     <ol class="room-page-steps">
       <li>Pick a free time block above (it opens the Northeastern LibCal booking page pre-filled).</li>
       <li>Sign in with your Northeastern credentials.</li>
-      <li>Confirm the time, give the booking a title, and submit — you'll get an email confirmation.</li>
+      <li>Confirm the time, give the booking a title, and submit - you'll get an email confirmation.</li>
     </ol>
     <p class="room-page-updated">
       Rules: book up to 1 week ahead, 30 minutes to 3 hours per booking, at most 3 hours a day and

@@ -1,21 +1,21 @@
 /* ============================================================
-   Northeastern Graduate Programs — Design Tokens
+   Northeastern Graduate Programs - Design Tokens
    ============================================================ */
 :root {
   /* Brand */
-  --color-red: #D41B2C;
-  --color-red-hover: #B01524;
-  --color-red-bright: #E31837;
+  --color-red: #d41b2c;
+  --color-red-hover: #b01524;
+  --color-red-bright: #e31837;
 
   /* Neutrals */
   --color-black: #141414;
-  --color-gray-900: #1A1A1A;
+  --color-gray-900: #1a1a1a;
   --color-gray-700: #333333;
-  --color-gray-500: #6B6B6B;
-  --color-gray-300: #D1D1D1;
-  --color-gray-200: #E6E6E6;
-  --color-gray-100: #F4F4F4;
-  --color-white: #FFFFFF;
+  --color-gray-500: #6b6b6b;
+  --color-gray-300: #d1d1d1;
+  --color-gray-200: #e6e6e6;
+  --color-gray-100: #f4f4f4;
+  --color-white: #ffffff;
 
   /* Typography */
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -27,7 +27,11 @@
   --fw-bold: 700;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -48,7 +52,7 @@ body {
 }
 
 /* ============================================================
-   Utility strip — black top bar
+   Utility strip - black top bar
    ============================================================ */
 .utility-strip {
   background: var(--color-black);
@@ -127,7 +131,7 @@ body {
 
 /* Desktop: the disclosure has no visual presence of its own. The
    outer <details> is unwrapped via display: contents, but the inner
-   content becomes its own flex row (not also display: contents) —
+   content becomes its own flex row (not also display: contents) -
    nesting two display:contents levels breaks Chrome's flex-wrap
    item packing, collapsing every child onto its own line. */
 .filters-more {
@@ -205,7 +209,10 @@ body {
   color: var(--color-gray-500);
 }
 
-.preset-buttons { display: flex; gap: 6px; }
+.preset-buttons {
+  display: flex;
+  gap: 6px;
+}
 
 .preset {
   font-family: var(--font-sans);
@@ -217,7 +224,11 @@ body {
   border-radius: 0;
   padding: 8px 14px;
   cursor: pointer;
-  transition: border-color 120ms, color 120ms, background 120ms, transform 120ms;
+  transition:
+    border-color 120ms,
+    color 120ms,
+    background 120ms,
+    transform 120ms;
 }
 
 .preset:hover {
@@ -246,7 +257,10 @@ body {
   padding: 8px 14px;
   cursor: pointer;
   align-self: flex-end;
-  transition: border-color 120ms, color 120ms, transform 120ms;
+  transition:
+    border-color 120ms,
+    color 120ms,
+    transform 120ms;
 }
 
 .clear-time:hover {
@@ -291,7 +305,11 @@ body {
   padding: 7px 10px;
   cursor: pointer;
   color: var(--color-gray-700);
-  transition: border-color 120ms, color 120ms, background 120ms, transform 120ms;
+  transition:
+    border-color 120ms,
+    color 120ms,
+    background 120ms,
+    transform 120ms;
 }
 
 .date-chip:active {
@@ -354,7 +372,9 @@ body {
   border-radius: 0;
   cursor: pointer;
   color: var(--color-gray-300);
-  transition: color 120ms, transform 120ms;
+  transition:
+    color 120ms,
+    transform 120ms;
 }
 
 .fav-btn:hover {
@@ -389,7 +409,7 @@ main {
 }
 
 /* ============================================================
-   Tab bar — Library / Classrooms switch
+   Tab bar - Library / Classrooms switch
    ============================================================ */
 .tab-bar {
   border-bottom: 1px solid var(--color-gray-200);
@@ -416,7 +436,9 @@ main {
   letter-spacing: 0.04em;
   color: var(--color-gray-500);
   cursor: pointer;
-  transition: color 120ms, border-color 120ms;
+  transition:
+    color 120ms,
+    border-color 120ms;
 }
 
 .tab:hover {
@@ -438,7 +460,9 @@ main {
   outline-offset: -2px;
 }
 
-section { margin-top: 40px; }
+section {
+  margin-top: 40px;
+}
 
 .section-head {
   display: flex;
@@ -475,7 +499,7 @@ section { margin-top: 40px; }
   font-family: var(--font-sans);
 }
 
-/* Per-card share button — design-system aligned, always visible */
+/* Per-card share button - design-system aligned, always visible */
 .share-btn {
   flex-shrink: 0;
   background: transparent;
@@ -491,7 +515,10 @@ section { margin-top: 40px; }
   font-size: 12px;
   font-weight: var(--fw-medium);
   white-space: nowrap;
-  transition: color 120ms, border-color 120ms, transform 120ms;
+  transition:
+    color 120ms,
+    border-color 120ms,
+    transform 120ms;
 }
 
 .share-btn:hover {
@@ -527,9 +554,13 @@ section { margin-top: 40px; }
   transition: background 120ms;
 }
 
-.room-row:first-child { border-top: none; }
+.room-row:first-child {
+  border-top: none;
+}
 
-.room-row:hover { background: var(--color-gray-100); }
+.room-row:hover {
+  background: var(--color-gray-100);
+}
 
 .room-info {
   flex: 0 0 290px;
@@ -539,7 +570,9 @@ section { margin-top: 40px; }
   gap: 8px;
 }
 
-.room-text { min-width: 0; }
+.room-text {
+  min-width: 0;
+}
 
 .room-info .room-name {
   font-family: var(--font-sans);
@@ -575,7 +608,9 @@ section { margin-top: 40px; }
   padding: 3px 10px;
   white-space: nowrap;
   text-decoration: none;
-  transition: color 120ms, border-color 120ms;
+  transition:
+    color 120ms,
+    border-color 120ms;
 }
 
 /* Each pill is a deep link into LibCal at that slot's start time. */
@@ -637,7 +672,11 @@ a.range-pill:hover {
   border-radius: 0;
   padding: 8px 16px;
   text-decoration: none;
-  transition: background 120ms, border-color 120ms, color 120ms, transform 120ms;
+  transition:
+    background 120ms,
+    border-color 120ms,
+    color 120ms,
+    transform 120ms;
 }
 
 .book-link:hover,
@@ -661,10 +700,12 @@ a.range-pill:hover {
   font-size: 14px;
 }
 
-.status.error { color: var(--color-red); }
+.status.error {
+  color: var(--color-red);
+}
 
 /* ============================================================
-   Footer — black NEU style
+   Footer - black NEU style
    ============================================================ */
 footer {
   background: var(--color-black);
@@ -713,7 +754,9 @@ footer {
   transition: color 120ms;
 }
 
-.footer-copy a:hover { color: var(--color-white); }
+.footer-copy a:hover {
+  color: var(--color-white);
+}
 
 /* ============================================================
    Responsive
@@ -725,10 +768,12 @@ footer {
   .filters select {
     min-width: 110px;
   }
-  .room-info { flex: 0 0 240px; }
+  .room-info {
+    flex: 0 0 240px;
+  }
 }
 
-/* Tablet & below: room rows become a structured grid —
+/* Tablet & below: room rows become a structured grid -
    name top-left, actions top-right, availability spanning below. */
 @media (max-width: 900px) {
   .room-row {
@@ -742,14 +787,26 @@ footer {
     column-gap: 16px;
     padding: 16px 18px;
   }
-  .room-info { grid-area: info; flex: none; }
-  .ranges { grid-area: ranges; }
-  .room-actions { grid-area: actions; margin-left: 0; }
+  .room-info {
+    grid-area: info;
+    flex: none;
+  }
+  .ranges {
+    grid-area: ranges;
+  }
+  .room-actions {
+    grid-area: actions;
+    margin-left: 0;
+  }
 }
 
 /* Tablet portrait */
 @media (max-width: 768px) {
-  .utility-strip { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .utility-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
 
   .topbar {
     flex-direction: column;
@@ -815,10 +872,16 @@ footer {
     min-width: 0;
     width: 100%;
   }
-  .presets { flex: 1 1 auto; }
-  .clear-time { align-self: flex-end; }
+  .presets {
+    flex: 1 1 auto;
+  }
+  .clear-time {
+    align-self: flex-end;
+  }
 
-  .section-head { flex-wrap: wrap; }
+  .section-head {
+    flex-wrap: wrap;
+  }
 }
 
 /* Mobile */
@@ -833,11 +896,18 @@ footer {
     row-gap: 12px;
     padding: 16px;
   }
-  .room-actions { align-items: flex-start; }
-  .book-hint { text-align: left; white-space: normal; }
+  .room-actions {
+    align-items: flex-start;
+  }
+  .book-hint {
+    text-align: left;
+    white-space: normal;
+  }
 
   /* Date full width; From/To pair up; selects pair up below. */
-  .filters { gap: 14px 10px; }
+  .filters {
+    gap: 14px 10px;
+  }
   .filters label {
     flex: 1 1 calc(50% - 5px);
     min-width: 120px;
@@ -851,7 +921,9 @@ footer {
     min-width: 0;
     width: 100%;
   }
-  .presets { flex: 1 1 100%; }
+  .presets {
+    flex: 1 1 100%;
+  }
   .clear-time {
     flex: 1 1 100%;
     align-self: stretch;
@@ -866,11 +938,13 @@ footer {
   .filters label:nth-of-type(4) {
     flex: 1 1 100%;
   }
-  .preset-buttons { flex-wrap: wrap; }
+  .preset-buttons {
+    flex-wrap: wrap;
+  }
 }
 
 /* ============================================================
-   Watchlist — CTA under the empty state, /watchlist page,
+   Watchlist - CTA under the empty state, /watchlist page,
    email cancel landing page
    ============================================================ */
 .watchlist-cta {
@@ -891,7 +965,9 @@ footer {
 }
 
 .wl-hint,
-.wl-success { margin-bottom: 0; }
+.wl-success {
+  margin-bottom: 0;
+}
 
 .wl-success a,
 .status a,
@@ -903,7 +979,9 @@ footer {
 
 .wl-success a:hover,
 .status a:hover,
-.footer-link:hover { text-decoration: underline; }
+.footer-link:hover {
+  text-decoration: underline;
+}
 
 .footer-link {
   font-family: var(--font-sans);
@@ -944,7 +1022,9 @@ footer {
   border-radius: 0;
   padding: 8px 18px;
   cursor: pointer;
-  transition: background 120ms, border-color 120ms;
+  transition:
+    background 120ms,
+    border-color 120ms;
 }
 
 .wl-join:hover:not(:disabled) {
@@ -952,7 +1032,10 @@ footer {
   border-color: var(--color-red-hover);
 }
 
-.wl-join:disabled { opacity: 0.6; cursor: default; }
+.wl-join:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 .wl-error {
   margin: 10px 0 0;
@@ -960,7 +1043,7 @@ footer {
   color: var(--color-red);
 }
 
-/* Subpages (watchlist, cancel) — no Filters header, so a light one of their own */
+/* Subpages (watchlist, cancel) - no Filters header, so a light one of their own */
 .subpage {
   max-width: 760px;
   margin: 0 auto;
@@ -968,7 +1051,9 @@ footer {
   font-family: var(--font-sans);
 }
 
-.subpage-head { margin-bottom: 24px; }
+.subpage-head {
+  margin-bottom: 24px;
+}
 
 .subpage-back {
   display: inline-block;
@@ -979,7 +1064,9 @@ footer {
   text-decoration: none;
 }
 
-.subpage-back:hover { text-decoration: underline; }
+.subpage-back:hover {
+  text-decoration: underline;
+}
 
 .subpage h1 {
   margin: 0 0 6px;
@@ -996,7 +1083,9 @@ footer {
   color: var(--color-gray-500);
 }
 
-.wl-section { margin-top: 28px; }
+.wl-section {
+  margin-top: 28px;
+}
 
 .wl-section h2 {
   margin: 0 0 10px;
@@ -1044,7 +1133,11 @@ footer {
   color: var(--color-gray-900);
 }
 
-.wl-window { font-family: var(--font-mono); font-size: 14px; color: var(--color-gray-700); }
+.wl-window {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-gray-700);
+}
 
 .wl-chip {
   font-size: 12px;
@@ -1059,7 +1152,10 @@ footer {
   color: var(--color-red);
 }
 
-.wl-meta { font-size: 12px; color: var(--color-gray-500); }
+.wl-meta {
+  font-size: 12px;
+  color: var(--color-gray-500);
+}
 
 .wl-cancel {
   font-family: var(--font-sans);
@@ -1071,7 +1167,9 @@ footer {
   border-radius: 0;
   padding: 6px 14px;
   cursor: pointer;
-  transition: background 120ms, color 120ms;
+  transition:
+    background 120ms,
+    color 120ms;
 }
 
 .wl-cancel:hover:not(:disabled) {
@@ -1079,7 +1177,10 @@ footer {
   color: var(--color-white);
 }
 
-.wl-cancel:disabled { opacity: 0.6; cursor: default; }
+.wl-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 .wl-cancel-card {
   padding: 20px;

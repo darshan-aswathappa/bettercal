@@ -1,11 +1,11 @@
 // "Need it for N minutes" quick-duration logic, lifted from public/app.js and
 // made pure so it can be unit-tested and reused by the Filters component.
 
-import { toTimeInput, fromTimeInput, roundUpToQuarter } from './format.js';
+import { toTimeInput, fromTimeInput, roundUpToQuarter } from "./format.js";
 
 /**
  * Keep an existing start, else start now (rounded up to the quarter), then set
- * the end N minutes later — clamped so it never spills past midnight (23:45).
+ * the end N minutes later - clamped so it never spills past midnight (23:45).
  *
  * @param {number} minutes
  * @param {string} fromValue current From input ("HH:mm" or "")
@@ -19,7 +19,10 @@ export function computePreset(minutes, fromValue, now) {
   endOfDay.setHours(23, 45, 0, 0);
   const to = new Date(from.getTime() + minutes * 60000);
 
-  return { from: toTimeInput(from), to: toTimeInput(to > endOfDay ? endOfDay : to) };
+  return {
+    from: toTimeInput(from),
+    to: toTimeInput(to > endOfDay ? endOfDay : to),
+  };
 }
 
 /**

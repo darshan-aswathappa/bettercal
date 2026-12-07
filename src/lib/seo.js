@@ -1,15 +1,16 @@
 // SEO helpers: slugs, canonical URLs, and JSON-LD builders shared by the
 // homepage, room pages, the sitemap, and the build-time Jev quality gate.
-// Pure functions only — no fetch, no env, no SvelteKit runtime imports — so
+// Pure functions only - no fetch, no env, no SvelteKit runtime imports - so
 // tests and scripts can use them anywhere.
 
-export const SITE_NAME = 'SnellView';
-export const LIBRARY_NAME = 'Snell Library';
-export const UNIVERSITY_NAME = 'Northeastern University';
+export const SITE_NAME = "SnellView";
+export const LIBRARY_NAME = "Snell Library";
+export const UNIVERSITY_NAME = "Northeastern University";
 
-export const DEFAULT_TITLE = 'Snell Library Study Rooms: Live Availability | SnellView';
+export const DEFAULT_TITLE =
+  "Snell Library Study Rooms: Live Availability | SnellView";
 export const DEFAULT_DESCRIPTION =
-  'See which Northeastern Snell Library study rooms are free right now. Live availability for group and silent study rooms, capacity, and one-tap booking — faster than the LibCal calendar.';
+  "See which Northeastern Snell Library study rooms are free right now. Live availability for group and silent study rooms, capacity, and one-tap booking - faster than the LibCal calendar.";
 
 /**
  * Kebab-case slug from a room name: "Group Study 130S" -> "group-study-130s".
@@ -18,12 +19,12 @@ export const DEFAULT_DESCRIPTION =
  * @returns {string}
  */
 export function slugify(name) {
-  return String(name ?? '')
+  return String(name ?? "")
     .toLowerCase()
     .trim()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 /**
@@ -65,12 +66,12 @@ export function roomIndex(rooms) {
 export function findRoomBySlug(rooms, slug) {
   if (!slug) return null;
   const index = roomIndex(rooms);
-  return index.get(slug) ?? index.get(slug.replace(/-\d+$/, '')) ?? null;
+  return index.get(slug) ?? index.get(slug.replace(/-\d+$/, "")) ?? null;
 }
 
 /** @param {string} path */
 export function absoluteUrl(origin, path) {
-  return `${String(origin).replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  return `${String(origin).replace(/\/+$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 /**
@@ -80,8 +81,8 @@ export function absoluteUrl(origin, path) {
  */
 export function websiteJsonLd({ url }) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
+    "@context": "https://schema.org",
+    "@type": "WebSite",
     name: SITE_NAME,
     url,
     description: DEFAULT_DESCRIPTION,
@@ -95,10 +96,10 @@ export function websiteJsonLd({ url }) {
  */
 export function breadcrumbJsonLd({ items }) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: items.map((item, i) => ({
-      '@type': 'ListItem',
+      "@type": "ListItem",
       position: i + 1,
       name: item.name,
       item: item.url,
@@ -108,18 +109,18 @@ export function breadcrumbJsonLd({ items }) {
 
 /**
  * FAQPage JSON-LD. Not a SERP rich-result play (Google limited those to
- * gov/health in 2023) — this is for LLM/answer-engine citation.
+ * gov/health in 2023) - this is for LLM/answer-engine citation.
  *
  * @param {{ faqs: Array<{ q: string, a: string }> }} opts
  */
 export function faqJsonLd({ faqs }) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
     mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
+      "@type": "Question",
       name: faq.q,
-      acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
     })),
   };
 }
@@ -131,19 +132,27 @@ export function faqJsonLd({ faqs }) {
  */
 export function roomJsonLd({ room, url }) {
   const place = {
-    '@context': 'https://schema.org',
-    '@type': 'Place',
-    name: `${room.name} — ${LIBRARY_NAME}`,
+    "@context": "https://schema.org",
+    "@type": "Place",
+    name: `${room.name} - ${LIBRARY_NAME}`,
     url,
     isAccessibleForFree: true,
     containedInPlace: {
-      '@type': 'Library',
+      "@type": "Library",
       name: LIBRARY_NAME,
-      containedInPlace: { '@type': 'EducationalOrganization', name: UNIVERSITY_NAME },
+      containedInPlace: {
+        "@type": "EducationalOrganization",
+        name: UNIVERSITY_NAME,
+      },
     },
   };
   if (room.capacity) place.maximumAttendeeCapacity = room.capacity;
-  if (room.grouping) place.additionalProperty = { '@type': 'PropertyValue', name: 'Area', value: room.grouping };
+  if (room.grouping)
+    place.additionalProperty = {
+      "@type": "PropertyValue",
+      name: "Area",
+      value: room.grouping,
+    };
   return place;
 }
 
@@ -153,28 +162,28 @@ export function roomJsonLd({ room, url }) {
 // in sync with library.northeastern.edu/ideas/rooms-spaces if they change.
 
 const BOOKING_RULES = [
-  'Book up to 1 week ahead',
-  '30 minutes minimum, 3 hours maximum per booking',
-  'At most 3 hours per day and 3 reservations per week',
-  'Rooms are released if you are more than 15 minutes late',
+  "Book up to 1 week ahead",
+  "30 minutes minimum, 3 hours maximum per booking",
+  "At most 3 hours per day and 3 reservations per week",
+  "Rooms are released if you are more than 15 minutes late",
 ];
 
 // Per-area facts from the library's published rooms-and-spaces pages. What
 // makes one room page genuinely different from another is the combination of
 // area, floor, capacity, and that day's live free blocks.
 const AREA_DESCRIPTIONS = {
-  'Group Study Rooms':
-    'Group study rooms and CoLabs for collaborative work. All group study rooms have monitors to plug a laptop into; CoLab rooms add a whiteboard and a screen with AV capabilities. Monitor adapters can be borrowed from ITS vending machines.',
-  'Graduate Group Study Rooms':
-    'Group study rooms on the third floor of Snell Library, reserved for graduate and doctoral students. Same monitors and booking system as the general group rooms.',
-  'Individual Study':
-    'Individual study rooms with a desk and chair for solo work, bookable by any Northeastern student like the group rooms.',
-  'Individual Silent Study':
-    'Silent individual study rooms on the fourth floor, for people who want zero conversation. During overnight study hours these rooms are first-come, first-served rather than bookable.',
+  "Group Study Rooms":
+    "Group study rooms and CoLabs for collaborative work. All group study rooms have monitors to plug a laptop into; CoLab rooms add a whiteboard and a screen with AV capabilities. Monitor adapters can be borrowed from ITS vending machines.",
+  "Graduate Group Study Rooms":
+    "Group study rooms on the third floor of Snell Library, reserved for graduate and doctoral students. Same monitors and booking system as the general group rooms.",
+  "Individual Study":
+    "Individual study rooms with a desk and chair for solo work, bookable by any Northeastern student like the group rooms.",
+  "Individual Silent Study":
+    "Silent individual study rooms on the fourth floor, for people who want zero conversation. During overnight study hours these rooms are first-come, first-served rather than bookable.",
 };
 
 export function areaDescription(grouping) {
-  return AREA_DESCRIPTIONS[grouping] ?? '';
+  return AREA_DESCRIPTIONS[grouping] ?? "";
 }
 
 /**
@@ -187,10 +196,10 @@ export function areaDescription(grouping) {
  * @returns {string | null}
  */
 export function floorFromRoomName(name) {
-  const m = String(name ?? '').match(/(\d+)/);
+  const m = String(name ?? "").match(/(\d+)/);
   if (!m) return null;
   const n = parseInt(m[1], 10);
-  if (n < 100) return 'Lower Level';
+  if (n < 100) return "Lower Level";
   const floor = Math.floor(n / 100);
   if (floor >= 1 && floor <= 4) return `Floor ${floor}`;
   return null;
@@ -199,7 +208,7 @@ export function floorFromRoomName(name) {
 /**
  * Per-room context against the whole library for a given day: rank by free
  * minutes, area rank, and library/area medians. This is the fact that makes
- * each room page say something no other page says — and it changes daily.
+ * each room page say something no other page says - and it changes daily.
  *
  * @param {Array<{ eid?: number|string, name: string, grouping?: string, ranges?: Array<{start: string, end: string}> }>} allRooms
  * @param {{ eid?: number|string, name: string, grouping?: string, ranges?: Array<{start: string, end: string}> }} room
@@ -211,13 +220,16 @@ export function roomContext(allRooms, room) {
     grouping: r.grouping,
     freeMinutes: roomStats(r.ranges).freeMinutes,
   }));
-  const byId = (list) => [...list].sort((a, b) => b.freeMinutes - a.freeMinutes);
+  const byId = (list) =>
+    [...list].sort((a, b) => b.freeMinutes - a.freeMinutes);
   const ranked = byId(withStats);
   const median = (list) => {
     if (list.length === 0) return 0;
     const sorted = [...list].map((e) => e.freeMinutes).sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+    return sorted.length % 2
+      ? sorted[mid]
+      : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
   };
 
   const areaPeers = withStats.filter((r) => r.grouping === room.grouping);
@@ -240,7 +252,7 @@ export function roomContext(allRooms, room) {
 /**
  * Best currently-open alternatives to a room: same area first, then the
  * same floor, ranked by open time today. For a fully-booked room this is
- * the most useful thing its page can say — and it is unique per room per day.
+ * the most useful thing its page can say - and it is unique per room per day.
  *
  * @param {Array<{ eid?: number|string, name: string, grouping?: string, ranges?: Array<{start: string, end: string}> }>} allRooms
  * @param {{ eid?: number|string, name: string, grouping?: string, ranges?: Array<{start: string, end: string}> }} room
@@ -252,14 +264,19 @@ export function roomAlternatives(allRooms, room, max = 3) {
     .filter((r) => (r.eid ?? r.name) !== (room.eid ?? room.name))
     .map((r) => {
       const stats = roomStats(r.ranges);
-      return { name: r.name, grouping: r.grouping, freeMinutes: stats.freeMinutes, firstStart: stats.firstStart };
+      return {
+        name: r.name,
+        grouping: r.grouping,
+        freeMinutes: stats.freeMinutes,
+        firstStart: stats.firstStart,
+      };
     })
     .filter((r) => r.freeMinutes > 0)
     .sort((a, b) => b.freeMinutes - a.freeMinutes);
 
   const sameArea = scored.filter((r) => r.grouping === room.grouping);
   const sameFloor = scored.filter(
-    (r) => r.grouping !== room.grouping && floorFromRoomName(r.name) === floor
+    (r) => r.grouping !== room.grouping && floorFromRoomName(r.name) === floor,
   );
   const seen = new Set();
   const picked = [];
@@ -280,7 +297,7 @@ export function roomAlternatives(allRooms, room, max = 3) {
  * @param {number} n
  */
 export function ordinal(n) {
-  const s = ['th', 'st', 'nd', 'rd'];
+  const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);
 }
@@ -293,9 +310,9 @@ export function ordinal(n) {
  */
 export function floorProse(floor) {
   if (!floor) return null;
-  if (floor === 'Lower Level') return 'the lower level';
-  const n = Number(floor.split(' ')[1]);
-  const ord = ['1st', '2nd', '3rd', '4th'][n - 1] ?? `${n}th`;
+  if (floor === "Lower Level") return "the lower level";
+  const n = Number(floor.split(" ")[1]);
+  const ord = ["1st", "2nd", "3rd", "4th"][n - 1] ?? `${n}th`;
   return `the ${ord} floor`;
 }
 
@@ -313,7 +330,11 @@ export function roomStats(ranges) {
   let longestMinutes = 0;
   let firstStart = ranges[0].start;
   for (const r of ranges) {
-    const mins = Math.round((new Date(r.end.replace(' ', 'T')) - new Date(r.start.replace(' ', 'T'))) / 60000);
+    const mins = Math.round(
+      (new Date(r.end.replace(" ", "T")) -
+        new Date(r.start.replace(" ", "T"))) /
+        60000,
+    );
     if (mins > 0) {
       freeMinutes += mins;
       longestMinutes = Math.max(longestMinutes, mins);
@@ -328,11 +349,11 @@ export function roomStats(ranges) {
  * @returns {{ title: string, description: string }}
  */
 export function roomPageMeta(room) {
-  const cap = room.capacity ? ` Capacity ${room.capacity}.` : '';
-  const where = room.grouping ? ` in ${room.grouping}` : '';
+  const cap = room.capacity ? ` Capacity ${room.capacity}.` : "";
+  const where = room.grouping ? ` in ${room.grouping}` : "";
   return {
-    title: `${room.name}: Live Availability${room.capacity ? ` & Capacity ${room.capacity}` : ''} | SnellView`,
-    description: `Is ${room.name} free today? Live availability${where} at Northeastern Snell Library${cap} Book ${room.name} in one tap — no LibCal calendar digging.`,
+    title: `${room.name}: Live Availability${room.capacity ? ` & Capacity ${room.capacity}` : ""} | SnellView`,
+    description: `Is ${room.name} free today? Live availability${where} at Northeastern Snell Library${cap} Book ${room.name} in one tap - no LibCal calendar digging.`,
   };
 }
 
@@ -343,7 +364,10 @@ export function roomPageMeta(room) {
 export function roomFaqs(room) {
   const floorProseText = floorProse(floorFromRoomName(room.name));
   const stats = roomStats(room.ranges);
-  const where = room.grouping && floorProseText ? ` in ${room.grouping} on ${floorProseText}` : '';
+  const where =
+    room.grouping && floorProseText
+      ? ` in ${room.grouping} on ${floorProseText}`
+      : "";
   const freeNow = stats.blocks > 0;
   const faqs = [
     {
@@ -353,20 +377,20 @@ export function roomFaqs(room) {
     {
       q: `Is ${room.name} free right now?`,
       a: freeNow
-        ? `Yes — ${room.name} currently has ${stats.blocks} open ${stats.blocks === 1 ? 'block' : 'blocks'} today totalling ${(stats.freeMinutes / 60).toFixed(1)} hours, first opening at ${stats.firstStart}, each with a one-tap booking link above.`
-        : `Not right now — ${room.name} shows no open blocks for the rest of today. Availability refreshes throughout the day as bookings change, and the best currently-open alternatives are listed on this page.`,
+        ? `Yes - ${room.name} currently has ${stats.blocks} open ${stats.blocks === 1 ? "block" : "blocks"} today totalling ${(stats.freeMinutes / 60).toFixed(1)} hours, first opening at ${stats.firstStart}, each with a one-tap booking link above.`
+        : `Not right now - ${room.name} shows no open blocks for the rest of today. Availability refreshes throughout the day as bookings change, and the best currently-open alternatives are listed on this page.`,
     },
     {
       q: `Where is ${room.name}?`,
       a: floorProseText
         ? `${room.name} is on ${floorProseText} of Snell Library at Northeastern University${
-            room.grouping ? `, in the ${room.grouping.toLowerCase()} area` : ''
+            room.grouping ? `, in the ${room.grouping.toLowerCase()} area` : ""
           }.`
-        : `${room.name} is at Northeastern Snell Library${room.grouping ? ` in ${room.grouping}` : ''}.`,
+        : `${room.name} is at Northeastern Snell Library${room.grouping ? ` in ${room.grouping}` : ""}.`,
     },
     {
       q: `What are the booking rules for ${room.name}?`,
-      a: BOOKING_RULES.join('. ') + '.',
+      a: BOOKING_RULES.join(". ") + ".",
     },
   ];
   if (room.capacity) {
@@ -380,7 +404,7 @@ export function roomFaqs(room) {
 
 /**
  * Plain-text body the Jev gate audits: the facts a room page actually states.
- * Includes that day's live ranges and library-wide context when available —
+ * Includes that day's live ranges and library-wide context when available -
  * the audited body must match what the route renders, or the gate is
  * checking a fiction.
  *
@@ -392,8 +416,8 @@ export function roomPageBody(room, context, alternatives) {
   const floorProseText = floorProse(floorFromRoomName(room.name));
   const stats = roomStats(room.ranges);
   const lines = [
-    `${room.name}${floorProseText ? ` is on ${floorProseText} of Snell Library` : ' is at Northeastern Snell Library'}${
-      room.grouping ? `, in the ${room.grouping} area` : ''
+    `${room.name}${floorProseText ? ` is on ${floorProseText} of Snell Library` : " is at Northeastern Snell Library"}${
+      room.grouping ? `, in the ${room.grouping} area` : ""
     }.`,
   ];
   const area = areaDescription(room.grouping);
@@ -402,21 +426,25 @@ export function roomPageBody(room, context, alternatives) {
   if (stats.blocks > 0) {
     const hrs = (stats.freeMinutes / 60).toFixed(1);
     lines.push(
-      `Today it is free for ${hrs} hours across ${stats.blocks} separate ${stats.blocks === 1 ? 'block' : 'blocks'}, first opening at ${stats.firstStart}, longest single free block ${stats.longestMinutes} minutes.`
+      `Today it is free for ${hrs} hours across ${stats.blocks} separate ${stats.blocks === 1 ? "block" : "blocks"}, first opening at ${stats.firstStart}, longest single free block ${stats.longestMinutes} minutes.`,
     );
-    lines.push(`Free today: ${room.ranges.map((r) => `${r.start} to ${r.end}`).join(', ')}.`);
+    lines.push(
+      `Free today: ${room.ranges.map((r) => `${r.start} to ${r.end}`).join(", ")}.`,
+    );
   } else {
-    lines.push('Today it currently shows no open blocks; availability refreshes throughout the day.');
+    lines.push(
+      "Today it currently shows no open blocks; availability refreshes throughout the day.",
+    );
   }
   if (context && context.total > 1 && context.rank > 0) {
     lines.push(
       `Compared with the rest of the library today, ${room.name} ranks ${ordinal(
-        context.rank
+        context.rank,
       )} of ${context.total} bookable rooms by open time` +
         (context.areaTotal > 1 && context.areaRank > 0
-          ? `, and ${ordinal(context.areaRank)} of ${context.areaTotal} ${room.grouping ? room.grouping.toLowerCase() : 'rooms'}`
-          : '') +
-        `; the library-wide median is ${(context.libraryMedianMinutes / 60).toFixed(1)} hours of open time.`
+          ? `, and ${ordinal(context.areaRank)} of ${context.areaTotal} ${room.grouping ? room.grouping.toLowerCase() : "rooms"}`
+          : "") +
+        `; the library-wide median is ${(context.libraryMedianMinutes / 60).toFixed(1)} hours of open time.`,
     );
   }
   if (alternatives && alternatives.length > 0) {
@@ -424,13 +452,12 @@ export function roomPageBody(room, context, alternatives) {
       `If ${room.name} is taken, the best open alternatives today are ${alternatives
         .map(
           (a) =>
-            `${a.name} (${(a.freeMinutes / 60).toFixed(1)}h free, first open at ${a.firstStart})`
+            `${a.name} (${(a.freeMinutes / 60).toFixed(1)}h free, first open at ${a.firstStart})`,
         )
-        .join(', ')}.`
+        .join(", ")}.`,
     );
   }
-  lines.push(`Booking rules: ${BOOKING_RULES.join('; ')}.`);
+  lines.push(`Booking rules: ${BOOKING_RULES.join("; ")}.`);
   for (const faq of roomFaqs(room)) lines.push(`${faq.q} ${faq.a}`);
-  return lines.join(' ');
+  return lines.join(" ");
 }
-

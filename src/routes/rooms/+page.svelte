@@ -16,7 +16,7 @@
 
   const title = 'All Snell Library Study Rooms: Capacity & Live Availability | SnellView';
   const description =
-    'Every bookable study room in Northeastern Snell Library — group study, silent study, and CoLab rooms with capacities. Check live availability and book in one tap.';
+    'Every bookable study room in Northeastern Snell Library - group study, silent study, and CoLab rooms with capacities. Check live availability and book in one tap.';
   const canonical = `${page.url.origin}/rooms`;
 
   const crumbs = breadcrumbJsonLd({
