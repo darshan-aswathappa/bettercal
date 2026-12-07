@@ -1256,6 +1256,35 @@ footer {
   margin: 8px 0;
 }
 
+.room-page-area {
+  color: var(--color-gray-700);
+  line-height: 1.6;
+  margin: 0 0 20px;
+  max-width: 60ch;
+}
+
+.room-page-stats {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.room-page-stats li {
+  padding: 8px 12px;
+  background: var(--color-gray-100);
+  border: 1px solid var(--color-gray-200);
+  font-size: 13px;
+  color: var(--color-gray-500);
+}
+
+.room-page-stats strong {
+  color: var(--color-gray-900);
+  font-family: var(--font-mono);
+}
+
 .room-page-steps {
   padding-left: 20px;
 }
@@ -1273,6 +1302,13 @@ footer {
   padding: 4px 10px;
   background: var(--color-gray-100);
   border: 1px solid var(--color-gray-200);
+}
+
+.room-page-alt-meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-gray-500);
 }
 
 .room-page-faq-item h3 {

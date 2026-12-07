@@ -9,6 +9,13 @@ import {
   breadcrumbJsonLd,
   faqJsonLd,
   roomJsonLd,
+  areaDescription,
+  floorFromRoomName,
+  roomStats,
+  roomPageBody,
+  roomContext,
+  roomAlternatives,
+  ordinal,
 } from './seo.js';
 
 test('slugify kebab-cases room names and strips punctuation', () => {
@@ -78,4 +85,119 @@ test('roomJsonLd omits capacity and area when absent', () => {
   const room = roomJsonLd({ room: { name: 'Room X' }, url: 'https://example.com/x' });
   expect(room.maximumAttendeeCapacity).toBeUndefined();
   expect(room.additionalProperty).toBeUndefined();
+});
+
+test('floorFromRoomName decodes the Snell floor from the room number', () => {
+  expect(floorFromRoomName('Group Study 091')).toBe('Lower Level');
+  expect(floorFromRoomName('Group Study 130K')).toBe('Floor 1');
+  expect(floorFromRoomName('Graduate Group Study 320A')).toBe('Floor 3');
+  expect(floorFromRoomName('Individual Study 424')).toBe('Floor 4');
+  expect(floorFromRoomName('Individual Silent Study 490A')).toBe('Floor 4');
+  expect(floorFromRoomName('No Number')).toBeNull();
+});
+
+test('areaDescription returns per-area copy and empty for unknown areas', () => {
+  expect(areaDescription('Graduate Group Study Rooms')).toContain('third floor');
+  expect(areaDescription('Individual Silent Study')).toContain('fourth floor');
+  expect(areaDescription('Made Up Area')).toBe('');
+});
+
+test('roomStats summarizes the day', () => {
+  const stats = roomStats([
+    { start: '2026-12-07 09:00:00', end: '2026-12-07 10:30:00' },
+    { start: '2026-12-07 14:00:00', end: '2026-12-07 16:00:00' },
+  ]);
+  expect(stats.blocks).toBe(2);
+  expect(stats.freeMinutes).toBe(210);
+  expect(stats.firstStart).toBe('2026-12-07 09:00:00');
+  expect(stats.longestMinutes).toBe(120);
+});
+
+test('roomStats handles empty and malformed ranges', () => {
+  expect(roomStats([])).toEqual({ blocks: 0, freeMinutes: 0, firstStart: null, longestMinutes: 0 });
+  expect(roomStats(undefined)).toEqual({ blocks: 0, freeMinutes: 0, firstStart: null, longestMinutes: 0 });
+  const weird = roomStats([{ start: '2026-12-07 09:00:00', end: '2026-12-07 08:00:00' }]);
+  expect(weird.freeMinutes).toBe(0);
+  expect(weird.blocks).toBe(1);
+});
+
+test('roomContext ranks a room against the library and its area', () => {
+  const all = [
+    { eid: 1, name: 'A', grouping: 'Individual Study', ranges: [{ start: '2026-12-07 09:00:00', end: '2026-12-07 12:00:00' }] },
+    { eid: 2, name: 'B', grouping: 'Individual Study', ranges: [{ start: '2026-12-07 09:00:00', end: '2026-12-07 10:00:00' }] },
+    { eid: 3, name: 'C', grouping: 'Group Study Rooms', ranges: [] },
+  ];
+  const ctx = roomContext(all, all[0]);
+  expect(ctx.rank).toBe(1);
+  expect(ctx.total).toBe(3);
+  expect(ctx.areaRank).toBe(1);
+  expect(ctx.areaTotal).toBe(2);
+  expect(ctx.freeMinutes).toBe(180);
+  expect(ctx.libraryMedianMinutes).toBe(60);
+});
+
+test('ordinal handles 1st/2nd/3rd/11th/12th/13th/21st', () => {
+  expect(ordinal(1)).toBe('1st');
+  expect(ordinal(2)).toBe('2nd');
+  expect(ordinal(3)).toBe('3rd');
+  expect(ordinal(11)).toBe('11th');
+  expect(ordinal(12)).toBe('12th');
+  expect(ordinal(13)).toBe('13th');
+  expect(ordinal(21)).toBe('21st');
+});
+
+test('roomAlternatives prefers same area, then same floor, with open time only', () => {
+  const rooms = [
+    { eid: 1, name: 'Individual Study 421', grouping: 'Individual Study', ranges: [{ start: '2026-12-07 09:00:00', end: '2026-12-07 11:00:00' }] },
+    { eid: 2, name: 'Individual Study 422', grouping: 'Individual Study', ranges: [{ start: '2026-12-07 13:00:00', end: '2026-12-07 14:00:00' }] },
+    { eid: 3, name: 'Group Study 471', grouping: 'Group Study Rooms', ranges: [{ start: '2026-12-07 09:00:00', end: '2026-12-07 17:00:00' }] },
+    { eid: 4, name: 'Group Study 091', grouping: 'Group Study Rooms', ranges: [] },
+    { eid: 5, name: 'Individual Study 424', grouping: 'Individual Study', ranges: [] },
+  ];
+  // Room 424 has no open time; its alternatives must be rooms that do.
+  // Same floor first (421/422/471 are on floor 4 like 424), then area peers
+  // elsewhere; booked or cross-floor rooms are excluded.
+  const alts = roomAlternatives(rooms, rooms[4]);
+  expect(alts.map((a) => a.name)).toEqual([
+    'Group Study 471',
+    'Individual Study 421',
+    'Individual Study 422',
+  ]);
+  expect(alts[0].freeMinutes).toBe(480); // Group Study 471: 8h, best on floor 4
+  expect(alts[1].freeMinutes).toBe(120);
+  expect(alts.find((a) => a.name === 'Group Study 091')).toBeUndefined();
+});
+
+test('roomPageBody includes rank context when provided', () => {
+  const room = {
+    name: 'Individual Study 421',
+    grouping: 'Individual Study',
+    ranges: [{ start: '2026-12-07 09:00:00', end: '2026-12-07 11:00:00' }],
+  };
+  const context = {
+    rank: 3,
+    total: 59,
+    areaRank: 2,
+    areaTotal: 17,
+    libraryMedianMinutes: 90,
+    areaMedianMinutes: 90,
+    freeMinutes: 120,
+  };
+  const body = roomPageBody(room, context);
+  expect(body).toContain('ranks 3rd of 59 bookable rooms');
+  expect(body).toContain('2nd of 17 individual study');
+  expect(body).toContain('median is 1.5 hours');
+});
+
+test('roomPageBody includes area, floor, and live-range facts', () => {
+  const body = roomPageBody({
+    name: 'Group Study 130K',
+    grouping: 'Group Study Rooms',
+    capacity: 6,
+    ranges: [{ start: '2026-12-07 10:00:00', end: '2026-12-07 12:00:00' }],
+  });
+  expect(body).toContain('is on the 1st floor of Snell Library');
+  expect(body).toContain('free for 2.0 hours across 1 separate block');
+  expect(body).toContain('10:00:00 to 2026-12-07 12:00:00');
+  expect(body).toContain('seats 6');
 });

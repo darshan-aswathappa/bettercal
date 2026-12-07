@@ -12,8 +12,10 @@
 // print the queue.
 
 import { TypeSafeClient } from '@typesafe-ai/sdk';
-import { fetchRooms } from '../src/lib/server/libcal.js';
-import { roomIndex, roomPageMeta, roomPageBody } from '../src/lib/seo.js';
+import { fetchRooms, fetchGrid } from '../src/lib/server/libcal.js';
+import { freeRangesByRoom, rangesForDate } from '../src/lib/slots.js';
+import { nextDay } from '../src/lib/server/availability.js';
+import { roomIndex, roomContext, roomAlternatives, roomPageMeta, roomPageBody } from '../src/lib/seo.js';
 import { gateQuestions, evaluateGate } from '../src/lib/server/seo-gate.js';
 
 const args = process.argv.slice(2);
@@ -25,13 +27,27 @@ if (!dryRun && !apiKey) {
   process.exit(2);
 }
 
-// Build the exact page set the routes serve, from live LibCal room data.
-const rooms = await fetchRooms();
-const pages = [...roomIndex(rooms).entries()].map(([slug, room]) => ({
-  slug,
-  title: roomPageMeta(room).title,
-  body: roomPageBody(room),
+// Build the exact page set the routes serve: room metadata plus today's live
+// free ranges, so the gate audits what actually renders.
+const today = new Date().toISOString().slice(0, 10);
+const [rooms, slots] = await Promise.all([
+  fetchRooms(),
+  fetchGrid(today, nextDay(today)),
+]);
+const rangesByRoom = freeRangesByRoom(slots);
+const withRanges = rooms.map((room) => ({
+  ...room,
+  ranges: rangesForDate(rangesByRoom.get(room.eid) ?? [], today),
 }));
+const pages = [...roomIndex(withRanges).entries()].map(([slug, room]) => {
+  const context = roomContext(withRanges, room);
+  const alternatives = roomAlternatives(withRanges, room);
+  return {
+    slug,
+    title: roomPageMeta(room).title,
+    body: roomPageBody(room, context, alternatives),
+  };
+});
 
 console.log(`Auditing ${pages.length} room pages…`);
 

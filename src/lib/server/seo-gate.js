@@ -14,7 +14,8 @@ import { noul, score } from '@typesafe-ai/sdk';
 
 export const GATE_THRESHOLDS = {
   // A noul answer carries no confidence: 0.5 means genuine uncertainty.
-  uniqueMin: 0.7, // below this, the page adds nothing new -> review/fail
+  specificMin: 0.7, // below this, the page states nothing room-specific
+  satisfiesMin: 0.7, // below this, a "{room} availability" searcher is left wanting
   spamMax: 0.35, // above this, likely name-swapped filler
   factDensityMin: 1, // 0 = boilerplate, 1 = names rooms, 2 = rooms+numbers
 };
@@ -24,16 +25,25 @@ export const GATE_THRESHOLDS = {
  */
 
 /**
- * Jev question map: three typed questions per page, keyed `${slug}__<kind>`
- * so one System One call audits the whole batch in parallel.
+ * Jev question map: typed questions per page, keyed `${slug}__<kind>` so one
+ * System One call audits the whole batch in parallel.
+ *
+ * Calibrated to what Google's scaled-content-abuse policy actually tests: not
+ * cross-page novelty (a per-room page legitimately resembles its siblings)
+ * but whether each page serves the searcher looking for that room, states
+ * room-specific facts, and isn't name-swapped filler.
  *
  * @param {GatePage[]} pages
  */
 export function gateQuestions(pages) {
   const qs = {};
   for (const p of pages) {
-    qs[`${p.slug}__unique`] = noul(
-      `Does the page "${p.title}" (slug ${p.slug}) state information the other pages in this batch do not already state?`
+    const roomName = p.title.split(':')[0];
+    qs[`${p.slug}__specific_facts`] = noul(
+      `Does the page for ${p.slug} state facts specific to that room — its floor, area, capacity, and today's free time blocks — rather than only generic library text?`
+    );
+    qs[`${p.slug}__satisfies_search`] = noul(
+      `Would this page satisfy a Northeastern student who searched "${roomName} availability" or "${roomName} capacity"?`
     );
     qs[`${p.slug}__fact_density`] = score(
       `How much concrete, verifiable detail does the page for ${p.slug} state?`,
@@ -62,27 +72,34 @@ export function gateQuestions(pages) {
 export function evaluateGate(pages, answers, thresholds = {}) {
   const t = { ...GATE_THRESHOLDS, ...thresholds };
   return pages.map((p) => {
-    const unique = answers[`${p.slug}__unique`]?.noul;
+    const specific = answers[`${p.slug}__specific_facts`]?.noul;
+    const satisfies = answers[`${p.slug}__satisfies_search`]?.noul;
     const spam = answers[`${p.slug}__spam_risk`]?.noul;
     const density = answers[`${p.slug}__fact_density`]?.score;
     const reasons = [];
 
-    if (unique == null || spam == null || density == null) {
+    if (specific == null || satisfies == null || spam == null || density == null) {
       return { slug: p.slug, verdict: 'review', reasons: ['missing answer'] };
     }
 
-    const uniqueOk = unique >= t.uniqueMin;
+    const specificOk = specific >= t.specificMin;
+    const satisfiesOk = satisfies >= t.satisfiesMin;
     const spamOk = spam <= t.spamMax;
     const densityOk = density >= t.factDensityMin;
 
-    if (!uniqueOk) reasons.push(`unique ${unique.toFixed(2)} < ${t.uniqueMin}`);
+    if (!specificOk) reasons.push(`specific_facts ${specific.toFixed(2)} < ${t.specificMin}`);
+    if (!satisfiesOk) reasons.push(`satisfies_search ${satisfies.toFixed(2)} < ${t.satisfiesMin}`);
     if (!spamOk) reasons.push(`spam_risk ${spam.toFixed(2)} > ${t.spamMax}`);
     if (!densityOk) reasons.push(`fact_density ${density} < ${t.factDensityMin}`);
 
     // "Review" is the genuinely-undecided band, not a pass with doubts.
-    const uniqueGray = unique >= 0.5;
-    const spamGray = spam <= 0.5;
-    const verdict = uniqueOk && spamOk && densityOk ? 'pass' : uniqueGray && spamGray ? 'review' : 'fail';
+    const grey = specific >= 0.5 && satisfies >= 0.5 && spam <= 0.5;
+    const verdict =
+      specificOk && satisfiesOk && spamOk && densityOk
+        ? 'pass'
+        : grey
+          ? 'review'
+          : 'fail';
     return { slug: p.slug, verdict, reasons };
   });
 }

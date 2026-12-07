@@ -2,43 +2,51 @@ import { test, expect } from 'vitest';
 import { gateQuestions, evaluateGate, GATE_THRESHOLDS } from './seo-gate.js';
 
 const pages = [
-  { slug: 'group-study-130s', title: 'Group Study 130S', body: 'Seats 6.' },
-  { slug: 'silent-study-424', title: 'Silent Study 424', body: 'Seats 1.' },
+  { slug: 'group-study-130s', title: 'Group Study 130S: Live Availability & Capacity 6 | SnellView', body: 'Seats 6.' },
+  { slug: 'silent-study-424', title: 'Silent Study 424: Live Availability | SnellView', body: 'Seats 1.' },
 ];
 
-test('gateQuestions builds three typed questions per page, keyed by slug', () => {
+const passAnswers = {
+  'group-study-130s__specific_facts': { noul: 0.9 },
+  'group-study-130s__satisfies_search': { noul: 0.9 },
+  'group-study-130s__spam_risk': { noul: 0.1 },
+  'group-study-130s__fact_density': { score: 2 },
+  'silent-study-424__specific_facts': { noul: 0.95 },
+  'silent-study-424__satisfies_search': { noul: 0.95 },
+  'silent-study-424__spam_risk': { noul: 0.05 },
+  'silent-study-424__fact_density': { score: 2 },
+};
+
+test('gateQuestions builds four typed questions per page, keyed by slug', () => {
   const qs = gateQuestions(pages);
   const keys = Object.keys(qs);
-  expect(keys).toHaveLength(6);
-  expect(keys).toContain('group-study-130s__unique');
-  expect(keys).toContain('silent-study-424__spam_risk');
-  // Each question carries its type marker from the SDK helpers.
-  expect(qs['group-study-130s__unique'].type).toBe('noul');
+  expect(keys).toHaveLength(8);
+  expect(keys).toContain('group-study-130s__specific_facts');
+  expect(keys).toContain('silent-study-424__satisfies_search');
+  expect(qs['group-study-130s__specific_facts'].type).toBe('noul');
   expect(qs['group-study-130s__fact_density'].type).toBe('score');
+  // The searcher-intent question uses the room name parsed from the title.
+  expect(qs['group-study-130s__satisfies_search'].instructions).toContain(
+    '"Group Study 130S availability"'
+  );
 });
 
 test('evaluateGate passes pages that clear every threshold', () => {
-  const answers = {
-    'group-study-130s__unique': { noul: 0.9 },
-    'group-study-130s__spam_risk': { noul: 0.1 },
-    'group-study-130s__fact_density': { score: 2 },
-    'silent-study-424__unique': { noul: 0.95 },
-    'silent-study-424__spam_risk': { noul: 0.05 },
-    'silent-study-424__fact_density': { score: 2 },
-  };
-  const verdicts = evaluateGate(pages, answers);
+  const verdicts = evaluateGate(pages, passAnswers);
   expect(verdicts.every((v) => v.verdict === 'pass')).toBe(true);
   expect(verdicts[0].reasons).toEqual([]);
 });
 
 test('evaluateGate fails clear spam and sends grey bands to review', () => {
   const answers = {
-    // Name-swapped filler: high spam, low unique, no numbers.
-    'group-study-130s__unique': { noul: 0.2 },
+    // Name-swapped filler: no room-specific facts, high spam.
+    'group-study-130s__specific_facts': { noul: 0.2 },
+    'group-study-130s__satisfies_search': { noul: 0.3 },
     'group-study-130s__spam_risk': { noul: 0.9 },
     'group-study-130s__fact_density': { score: 0 },
-    // Genuinely undecided: 0.5 on both nouls.
-    'silent-study-424__unique': { noul: 0.5 },
+    // Genuinely undecided: ~0.5 on the nouls.
+    'silent-study-424__specific_facts': { noul: 0.55 },
+    'silent-study-424__satisfies_search': { noul: 0.6 },
     'silent-study-424__spam_risk': { noul: 0.5 },
     'silent-study-424__fact_density': { score: 1 },
   };
@@ -56,12 +64,9 @@ test('evaluateGate flags missing answers as review, not pass', () => {
 
 test('thresholds are overridable', () => {
   const answers = {
-    'group-study-130s__unique': { noul: 0.75 },
+    ...passAnswers,
     'group-study-130s__spam_risk': { noul: 0.5 },
-    'group-study-130s__fact_density': { score: 2 },
-    'silent-study-424__unique': { noul: 0.75 },
     'silent-study-424__spam_risk': { noul: 0.5 },
-    'silent-study-424__fact_density': { score: 2 },
   };
   // Default spamMax 0.35 -> review; relaxed to 0.6 -> pass.
   const strict = evaluateGate(pages, answers);

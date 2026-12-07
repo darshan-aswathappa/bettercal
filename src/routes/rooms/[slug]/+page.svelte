@@ -7,14 +7,21 @@
     roomJsonLd,
     breadcrumbJsonLd,
     faqJsonLd,
+    areaDescription,
+    floorFromRoomName,
+    roomStats,
+    ordinal,
   } from '$lib/seo.js';
 
   let { data } = $props();
 
   const meta = $derived(roomPageMeta(data.room));
-  const faqs = $derived(roomFaqs(data.room));
+  const faqs = $derived(roomFaqs({ ...data.room, ranges: data.ranges }));
   const canonical = $derived(`${page.url.origin}/rooms/${page.params.slug}`);
   const bookUrl = $derived(buildBookUrl(data.room.bookUrl, data.date));
+  const floor = $derived(floorFromRoomName(data.room.name));
+  const area = $derived(areaDescription(data.room.grouping));
+  const stats = $derived(roomStats(data.ranges));
 
   const jsonLd = $derived(
     [
@@ -54,13 +61,35 @@
   <header class="room-page-head">
     <h1>{data.room.name}</h1>
     <p class="room-page-sub">
-      {data.room.grouping ? `${data.room.grouping} · ` : ''}Northeastern Snell Library
-      {#if data.room.capacity} · Seats {data.room.capacity}{/if}
+      {#if floor}{floor} · {/if}{data.room.grouping ? `${data.room.grouping} · ` : ''}Northeastern
+      Snell Library{#if data.room.capacity} · Seats {data.room.capacity}{/if}
     </p>
+    {#if area}
+      <p class="room-page-area">{area}</p>
+    {/if}
     <a class="room-page-book" href={bookUrl} target="_blank" rel="noopener">
       Book {data.room.name} on LibCal →
     </a>
   </header>
+
+  {#if stats.blocks > 0}
+    <section class="room-page-section">
+      <h2>Today at a glance</h2>
+      <ul class="room-page-stats">
+        <li><strong>{(stats.freeMinutes / 60).toFixed(1)}h</strong> free today</li>
+        <li><strong>{stats.blocks}</strong> open blocks</li>
+        <li>first open <strong>{fmtTime(stats.firstStart)}</strong></li>
+        <li>longest block <strong>{stats.longestMinutes} min</strong></li>
+      </ul>
+      {#if data.context && data.context.total > 1 && data.context.rank > 0}
+        <p class="room-page-updated">
+          That ranks {ordinal(data.context.rank)} of {data.context.total} bookable rooms by open time today{#if data.context.areaTotal > 1 && data.context.areaRank > 0}
+            ({ordinal(data.context.areaRank)} of {data.context.areaTotal} {data.room.grouping?.toLowerCase()}){/if}
+          — the library-wide median is {(data.context.libraryMedianMinutes / 60).toFixed(1)}h.
+        </p>
+      {/if}
+    </section>
+  {/if}
 
   <section class="room-page-section">
     <h2>Free today{data.ranges.length ? '' : ' — no open slots listed yet'}</h2>
@@ -100,6 +129,24 @@
       3 reservations a week. Arrive within 15 minutes or the room is released.
     </p>
   </section>
+
+  {#if data.alternatives.length}
+    <section class="room-page-section">
+      <h2>If {data.room.name} is taken</h2>
+      <ul class="room-page-related">
+        {#each data.alternatives as alt (alt.slug)}
+          <li>
+            <a href={`/rooms/${alt.slug}`}>
+              {alt.name}
+              <span class="room-page-alt-meta">
+                {(alt.freeMinutes / 60).toFixed(1)}h free today, first open {fmtTime(alt.firstStart)}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 
   {#if data.related.length}
     <section class="room-page-section">
