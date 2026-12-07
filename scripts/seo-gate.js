@@ -11,19 +11,23 @@
 // Exit code 1 if any page fails or errors; 'review' verdicts exit 0 but
 // print the queue.
 
-import { TypeSafeClient } from '@typesafe-ai/sdk';
-import { fetchRooms, fetchGrid } from '../src/lib/server/libcal.js';
-import { freeRangesByRoom, rangesForDate } from '../src/lib/slots.js';
-import { nextDay } from '../src/lib/server/availability.js';
-import { roomIndex, roomContext, roomAlternatives, roomPageMeta, roomPageBody } from '../src/lib/seo.js';
-import { gateQuestions, evaluateGate } from '../src/lib/server/seo-gate.js';
+import { TypeSafeClient } from "@typesafe-ai/sdk";
+import { fetchRooms, fetchGrid } from "../src/lib/server/libcal.js";
+import { nextDay } from "../src/lib/server/availability.js";
+import {
+  buildGatePages,
+  gateQuestions,
+  evaluateGate,
+} from "../src/lib/server/seo-gate.js";
 
 const args = process.argv.slice(2);
-const dryRun = args.includes('--dry-run');
+const dryRun = args.includes("--dry-run");
 
 const apiKey = process.env.OPENROUTER_API_KEY || process.env.TYPESAFE_API_KEY;
 if (!dryRun && !apiKey) {
-  console.error('Missing API key: set OPENROUTER_API_KEY (Jev via OpenRouter) or TYPESAFE_API_KEY.');
+  console.error(
+    "Missing API key: set OPENROUTER_API_KEY (Jev via OpenRouter) or TYPESAFE_API_KEY.",
+  );
   process.exit(2);
 }
 
@@ -34,20 +38,7 @@ const [rooms, slots] = await Promise.all([
   fetchRooms(),
   fetchGrid(today, nextDay(today)),
 ]);
-const rangesByRoom = freeRangesByRoom(slots);
-const withRanges = rooms.map((room) => ({
-  ...room,
-  ranges: rangesForDate(rangesByRoom.get(room.eid) ?? [], today),
-}));
-const pages = [...roomIndex(withRanges).entries()].map(([slug, room]) => {
-  const context = roomContext(withRanges, room);
-  const alternatives = roomAlternatives(withRanges, room);
-  return {
-    slug,
-    title: roomPageMeta(room).title,
-    body: roomPageBody(room, context, alternatives),
-  };
-});
+const pages = buildGatePages(rooms, slots, today);
 
 console.log(`Auditing ${pages.length} room pages…`);
 
@@ -60,7 +51,9 @@ if (dryRun) {
 
 const client = new TypeSafeClient({
   apiKey,
-  baseURL: process.env.JEV_BASE_URL || (process.env.OPENROUTER_API_KEY ? 'https://openrouter.ai/api' : undefined),
+  baseURL:
+    process.env.JEV_BASE_URL ||
+    (process.env.OPENROUTER_API_KEY ? "https://openrouter.ai/api" : undefined),
 });
 
 const questions = gateQuestions(pages);
@@ -70,8 +63,10 @@ const verdicts = evaluateGate(pages, answers);
 const tally = { pass: 0, review: 0, fail: 0 };
 for (const v of verdicts) {
   tally[v.verdict]++;
-  const mark = v.verdict === 'pass' ? '✓' : v.verdict === 'review' ? '?' : '✗';
-  console.log(`${mark} ${v.slug} [${v.verdict}]${v.reasons.length ? ` — ${v.reasons.join('; ')}` : ''}`);
+  const mark = v.verdict === "pass" ? "✓" : v.verdict === "review" ? "?" : "✗";
+  console.log(
+    `${mark} ${v.slug} [${v.verdict}]${v.reasons.length ? ` - ${v.reasons.join("; ")}` : ""}`,
+  );
 }
 console.log(`\n${tally.pass} pass, ${tally.review} review, ${tally.fail} fail`);
 

@@ -7,10 +7,18 @@
 // "scaled content abuse" bucket: a page only passes if it states facts the
 // other pages don't, carries concrete detail, and isn't name-swapped filler.
 //
-// Pure functions here; the network call lives in scripts/seo-gate.js so
-// tests and CI can run the logic without an API key.
+// Pure functions here; callers (scripts/seo-gate.js CLI, the
+// /api/cron/seo-gate route) supply the network.
 
-import { noul, score } from '@typesafe-ai/sdk';
+import { noul, score } from "@typesafe-ai/sdk";
+import { freeRangesByRoom, rangesForDate } from "../slots.js";
+import {
+  roomIndex,
+  roomPageMeta,
+  roomPageBody,
+  roomContext,
+  roomAlternatives,
+} from "../seo.js";
 
 export const GATE_THRESHOLDS = {
   // A noul answer carries no confidence: 0.5 means genuine uncertainty.
@@ -38,23 +46,23 @@ export const GATE_THRESHOLDS = {
 export function gateQuestions(pages) {
   const qs = {};
   for (const p of pages) {
-    const roomName = p.title.split(':')[0];
+    const roomName = p.title.split(":")[0];
     qs[`${p.slug}__specific_facts`] = noul(
-      `Does the page for ${p.slug} state facts specific to that room — its floor, area, capacity, and today's free time blocks — rather than only generic library text?`
+      `Does the page for ${p.slug} state facts specific to that room - its floor, area, capacity, and today's free time blocks - rather than only generic library text?`,
     );
     qs[`${p.slug}__satisfies_search`] = noul(
-      `Would this page satisfy a Northeastern student who searched "${roomName} availability" or "${roomName} capacity"?`
+      `Would this page satisfy a Northeastern student who searched "${roomName} availability" or "${roomName} capacity"?`,
     );
     qs[`${p.slug}__fact_density`] = score(
       `How much concrete, verifiable detail does the page for ${p.slug} state?`,
       [
-        'Only adjectives and boilerplate',
-        'Names rooms but no numbers',
-        'Names rooms, floors, capacities, or times',
-      ]
+        "Only adjectives and boilerplate",
+        "Names rooms but no numbers",
+        "Names rooms, floors, capacities, or times",
+      ],
     );
     qs[`${p.slug}__spam_risk`] = noul(
-      `Is the page for ${p.slug} templated filler with only the room name swapped in?`
+      `Is the page for ${p.slug} templated filler with only the room name swapped in?`,
     );
   }
   return qs;
@@ -78,8 +86,13 @@ export function evaluateGate(pages, answers, thresholds = {}) {
     const density = answers[`${p.slug}__fact_density`]?.score;
     const reasons = [];
 
-    if (specific == null || satisfies == null || spam == null || density == null) {
-      return { slug: p.slug, verdict: 'review', reasons: ['missing answer'] };
+    if (
+      specific == null ||
+      satisfies == null ||
+      spam == null ||
+      density == null
+    ) {
+      return { slug: p.slug, verdict: "review", reasons: ["missing answer"] };
     }
 
     const specificOk = specific >= t.specificMin;
@@ -87,19 +100,51 @@ export function evaluateGate(pages, answers, thresholds = {}) {
     const spamOk = spam <= t.spamMax;
     const densityOk = density >= t.factDensityMin;
 
-    if (!specificOk) reasons.push(`specific_facts ${specific.toFixed(2)} < ${t.specificMin}`);
-    if (!satisfiesOk) reasons.push(`satisfies_search ${satisfies.toFixed(2)} < ${t.satisfiesMin}`);
+    if (!specificOk)
+      reasons.push(`specific_facts ${specific.toFixed(2)} < ${t.specificMin}`);
+    if (!satisfiesOk)
+      reasons.push(
+        `satisfies_search ${satisfies.toFixed(2)} < ${t.satisfiesMin}`,
+      );
     if (!spamOk) reasons.push(`spam_risk ${spam.toFixed(2)} > ${t.spamMax}`);
-    if (!densityOk) reasons.push(`fact_density ${density} < ${t.factDensityMin}`);
+    if (!densityOk)
+      reasons.push(`fact_density ${density} < ${t.factDensityMin}`);
 
     // "Review" is the genuinely-undecided band, not a pass with doubts.
     const grey = specific >= 0.5 && satisfies >= 0.5 && spam <= 0.5;
     const verdict =
       specificOk && satisfiesOk && spamOk && densityOk
-        ? 'pass'
+        ? "pass"
         : grey
-          ? 'review'
-          : 'fail';
+          ? "review"
+          : "fail";
     return { slug: p.slug, verdict, reasons };
   });
+}
+
+/**
+ * Build the exact page set the room routes serve, from LibCal room metadata
+ * plus the day's availability grid: the audited body must match what
+ * renders, or the gate is checking a fiction.
+ *
+ * @param {Array<object>} rooms LibCal room metadata (eid, name, grouping, capacity)
+ * @param {Array<object>} slots LibCal availability grid slots for the date
+ * @param {string} date YYYY-MM-DD the grid was fetched for
+ * @returns {GatePage[]}
+ */
+export function buildGatePages(rooms, slots, date) {
+  const rangesByRoom = freeRangesByRoom(slots);
+  const withRanges = rooms.map((room) => ({
+    ...room,
+    ranges: rangesForDate(rangesByRoom.get(room.eid) ?? [], date),
+  }));
+  return [...roomIndex(withRanges).entries()].map(([slug, room]) => ({
+    slug,
+    title: roomPageMeta(room).title,
+    body: roomPageBody(
+      room,
+      roomContext(withRanges, room),
+      roomAlternatives(withRanges, room),
+    ),
+  }));
 }
